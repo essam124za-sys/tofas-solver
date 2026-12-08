@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>مساعد توفاس التلقائي</title>
+  <style>
+    * { box-sizing: border-box; font-family: Tahoma, Arial, sans-serif; }
+    body {
+      background: #0d0d0d;
+      color: #ffffff;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      margin: 0;
+      padding: 16px;
+    }
+    .card {
+      background: #171717;
+      border: 1.5px solid #f39c12;
+      border-radius: 16px;
+      padding: 26px 22px;
+      width: 100%;
+      max-width: 400px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.7);
+    }
+    h2 {
+      color: #f39c12;
+      text-align: center;
+      margin: 0 0 8px 0;
+      font-size: 22px;
+    }
+    p.sub {
+      color: #aaa;
+      text-align: center;
+      font-size: 13px;
+      margin: 0 0 20px 0;
+    }
+    label {
+      display: block;
+      font-size: 13px;
+      color: #ddd;
+      margin-bottom: 6px;
+    }
+    input {
+      width: 100%;
+      padding: 12px;
+      margin-bottom: 14px;
+      border-radius: 10px;
+      border: 1px solid #333;
+      background: #222;
+      color: #fff;
+      font-size: 15px;
+      outline: none;
+    }
+    input:focus { border-color: #f39c12; }
+    button {
+      width: 100%;
+      padding: 13px;
+      background: #f39c12;
+      color: #000;
+      border: none;
+      border-radius: 10px;
+      font-weight: bold;
+      font-size: 16px;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+    button:hover { background: #e67e22; }
+    button:disabled { background: #555; color: #999; cursor: not-allowed; }
+    #status {
+      margin-top: 16px;
+      padding: 12px;
+      border-radius: 10px;
+      background: #111;
+      border: 1px solid #2a2a2a;
+      font-size: 14px;
+      line-height: 1.6;
+      text-align: center;
+    }
+    #preview {
+      display: none;
+      width: 100%;
+      margin-top: 12px;
+      border-radius: 8px;
+      border: 1px solid #333;
+    }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h2>مساعد توفاس التجريبي</h2>
+    <p class="sub">أدخل بيانات الدخول وسيتم حل الاختبار تلقائياً</p>
+
+    <label for="username">الرقم / اسم المستخدم</label>
+    <input type="text" id="username" placeholder="أدخل الرقم أو اسم المستخدم">
+
+    <label for="password">كلمة السر</label>
+    <input type="password" id="password" placeholder="أدخل كلمة السر">
+
+    <button id="startBtn" onclick="startSolving()">ابدأ الحل التلقائي</button>
+
+    <div id="status">جاهز للبدء...</div>
+    <img id="preview" alt="لقطة من المتصفح">
+  </div>
+
+  <script>
+    async function startSolving() {
+      const username = document.getElementById('username').value.trim();
+      const password = document.getElementById('password').value.trim();
+      const btn = document.getElementById('startBtn');
+      const status = document.getElementById('status');
+      const preview = document.getElementById('preview');
+
+      if (!username || !password) {
+        status.innerText = 'من فضلك اكتب الرقم وكلمة السر أولاً.';
+        return;
+      }
+
+      btn.disabled = true;
+      preview.style.display = 'none';
+      status.innerText = 'جاري الدخول على منصة توفاس وحل الأسئلة... انتظر من 30 إلى 90 ثانية.';
+
+      try {
+        const res = await fetch('/solve', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ username, password })
+        });
+        const data = await res.json();
+        status.innerText = data.message || 'تمت العملية.';
+        if (data.screenshot) {
+          preview.src = 'data:image/jpeg;base64,' + data.screenshot;
+          preview.style.display = 'block';
+        }
+      } catch (err) {
+        status.innerText = 'حدث خطأ في الاتصال بالسيرفر: ' + err.message;
+      } finally {
+        btn.disabled = false;
+      }
+    }
+  </script>
+</body>
+</html>
